@@ -1,0 +1,39 @@
+
+name: Publish Luminous Vanilla
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package resource pack
+        run: |
+          zip -r Luminous-Vanilla.zip assets pack.mcmeta pack.png
+
+      - name: Publish to Modrinth
+        uses: Kir-Antipov/mc-publish@v3
+        with:
+          modrinth-id: wHB8PdjL
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+
+          files: Luminous-Vanilla.zip
+
+          name: Luminous Vanilla ${{ github.event.release.tag_name }}
+          version: 26.1.x
+          version-type: release
+          changelog: ${{ github.event.release.body }}
+
+          loaders: minecraft
+          game-versions: |
+            YOUR_SUPPORTED_VERSIONS_HERE
